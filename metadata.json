@@ -1,0 +1,5 @@
+{
+  "name": "Madness Bracket Manager",
+  "description": "A comprehensive NCAA March Madness fantasy basketball app featuring a 15-round snake draft, AI-powered player scouting, and tournament-wide point tracking.",
+  "requestFramePermissions": []
+}
