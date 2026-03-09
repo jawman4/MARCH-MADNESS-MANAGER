@@ -21,355 +21,471 @@ const generateRecentGames = (avg: number) => {
   }));
 };
 
-const getNcaaBioUrl = (name: string) => {
-  const slug = name.toLowerCase()
-    .replace(/\./g, '') // Remove dots (e.g., Jr.)
-    .replace(/[^a-z0-9]/g, '-') // Replace non-alphanumeric with hyphen
-    .replace(/-+/g, '-'); // Remove duplicate hyphens
-  return `https://www.ncaa.com/players/basketball-men/d1/${slug}`;
-};
+// New 400 Player Dataset with URLs
+const PLAYER_DATA_CSV = `Rank,Seed,Region,Player,Team,PPG,URL
+1,1,East,Cooper Flagg G,Duke,19.6,https://www.espn.com/mens-college-basketball/player/_/id/5041939/cooper-flagg
+2,1,South,Johni Broome F,Auburn,18,https://www.espn.com/mens-college-basketball/player/_/id/4433569/johni-broome
+3,2,East,Mark Sears G,Alabama,19.1,https://www.espn.com/mens-college-basketball/player/_/id/4703530/mark-sears
+4,2,MW,Chaz Lanier G,Tennessee,17.8,https://www.espn.com/mens-college-basketball/player/_/id/4700852/chaz-lanier
+5,1,West,Walter Clayton Jr. G,Florida,16.9,https://www.espn.com/mens-college-basketball/player/_/id/4896372/walter-clayton-jr
+6,1,MW,L.J. Cryer G,Houston,15,https://www.espn.com/mens-college-basketball/player/_/id/4433149/lj-cryer
+7,1,East,Kon Knueppel G,Duke,13.6,https://www.espn.com/mens-college-basketball/player/_/id/5061575/kon-knueppel
+8,1,West,Alijah Martin G,Florida,14.7,https://www.espn.com/mens-college-basketball/player/_/id/4702656/alijah-martin
+9,3,East,John Tonje G,Wisconsin,19.2,https://www.espn.com/mens-college-basketball/player/_/id/4593043/john-tonje
+10,2,West,RJ Luis Jr. G,St. Johns,17.8,https://www.espn.com/mens-college-basketball/player/_/id/5106035/rj-luis-jr
+11,1,West,Will Richard G,Florida,13.6,https://www.espn.com/mens-college-basketball/player/_/id/4897262/will-richard
+12,1,South,Chad Baker-Mazara G,Auburn,13.1,https://www.espn.com/mens-college-basketball/player/_/id/4897532/chad-baker-mazara
+13,2,MW,Zakai Zeigler G,Tennessee,13.7,https://www.espn.com/mens-college-basketball/player/_/id/4883573/zakai-zeigler
+14,1,East,Tyrese Proctor G,Duke,11.8,https://www.espn.com/mens-college-basketball/player/_/id/5023693/tyrese-proctor
+15,1,MW,Emanuel Sharp G,Houston,11.8,https://www.espn.com/mens-college-basketball/player/_/id/5106058/emanuel-sharp
+16,3,West,JT Toppin F,Texas Tech,17.3,https://www.espn.com/mens-college-basketball/player/_/id/5143604/jt-toppin
+17,5,West,PJ Haggerty G,Memphis,21.3,https://www.espn.com/mens-college-basketball/player/_/id/5106275/pj-haggerty
+18,4,MW,Trey Kaufman-Renn F,Purdue,19.4,https://www.espn.com/mens-college-basketball/player/_/id/4897438/trey-kaufman-renn
+19,1,South,Miles Kelly G,Auburn,11.5,https://www.espn.com/mens-college-basketball/player/_/id/4696317/miles-kelly
+20,1,MW,J'Wan Roberts F,Houston,11.1,https://www.espn.com/mens-college-basketball/player/_/id/4433068/jwan-roberts
+21,5,South,Vladislav Goldin C,Michigan ,16.1,https://www.espn.com/mens-college-basketball/player/_/id/4700818/vladislav-goldin
+22,1,South,Tahaad Pettiford G,Auburn,11.3,https://www.espn.com/mens-college-basketball/player/_/id/4873089/tahaad-pettiford
+23,1,MW,Milos Uzan G,Houston,10.9,https://www.espn.com/mens-college-basketball/player/_/id/5106272/milos-uzan
+24,3,East,John Blackwell G,Wisconsin,15.2,https://www.espn.com/mens-college-basketball/player/_/id/5103630/john-blackwell
+25,2,West,Zuby Ejiofor F,St. Johns,14,https://www.espn.com/mens-college-basketball/player/_/id/5106262/zuby-ejiofor
+26,2,East,Aden Holloway G,Alabama,12,https://www.espn.com/mens-college-basketball/player/_/id/4684276/aden-holloway
+27,4,West,Derik Queen C,Maryland,15.9,https://www.espn.com/mens-college-basketball/player/_/id/4869780/derik-queen
+28,2,East,Grant Nelson F,Alabama,11.8,https://www.espn.com/mens-college-basketball/player/_/id/4702670/grant-nelson
+29,1,South,Denver Jones G,Auburn,10.7,https://www.espn.com/mens-college-basketball/player/_/id/4897493/denver-jones
+30,7,South,Kam Jones G,Marquette,18.4,https://www.espn.com/mens-college-basketball/player/_/id/4697268/kam-jones
+31,2,South,Jaden Akins G,Michigan St.,12.9,https://www.espn.com/mens-college-basketball/player/_/id/4683730/jaden-akins
+32,5,MW,Chase Hunter G,Clemson,16.3,https://www.espn.com/mens-college-basketball/player/_/id/4592184/chase-hunter
+33,3,South,Curtis Jones G,Iowa State,16.7,https://www.espn.com/mens-college-basketball/player/_/id/4898369/curtis-jones
+34,4,East,Caleb Love G,Arizona,16.4,https://www.espn.com/mens-college-basketball/player/_/id/4433144/caleb-love
+35,4,West,Ja'Kobi Gillespie G,Maryland,15.1,https://www.espn.com/mens-college-basketball/player/_/id/5107968/jakobi-gillespie
+36,2,MW,Jordan Gainey G,Tennessee,10.8,https://www.espn.com/mens-college-basketball/player/_/id/4897649/jordan-gainey
+37,1,West,Alex Condon F,Florida,10.5,https://www.espn.com/mens-college-basketball/player/_/id/5174657/alex-condon
+38,3,West,Darrion Williams F,Texas Tech,14.9,https://www.espn.com/mens-college-basketball/player/_/id/4937074/darrion-williams
+39,3,West,Chance McMillian G,Texas Tech,14.9,https://www.espn.com/mens-college-basketball/player/_/id/4702027/chance-mcmillian
+40,2,West,Kadary Richmond G,St. Johns,12.8,https://www.espn.com/mens-college-basketball/player/_/id/4701845/kadary-richmond
+41,1,South,Chaney Johnson F,Auburn,9.9,https://www.espn.com/mens-college-basketball/player/_/id/5174655/chaney-johnson
+42,9,South,Ryan Kalkbrenner C,Creighton,19.1,https://www.espn.com/mens-college-basketball/player/_/id/4576060/ryan-kalkbrenner
+43,4,MW,Braden Smith G,Purdue,16.3,https://www.espn.com/mens-college-basketball/player/_/id/5105854/braden-smith
+44,2,MW,Igor Milicic Jr. F,Tennessee,10.2,https://www.espn.com/mens-college-basketball/player/_/id/4897404/igor-milicic-jr
+45,2,East,Labaron Philon G,Alabama,10.4,https://www.espn.com/mens-college-basketball/player/_/id/4873090/labaron-philon
+46,4,West,Rodney Rice G,Maryland,13.7,https://www.espn.com/mens-college-basketball/player/_/id/4684634/rodney-rice
+47,3,MW,Otega Oweh G,Kentucky,16,https://www.espn.com/mens-college-basketball/player/_/id/5106270/otega-oweh
+48,6,MW,Kasparas Jakucionis G,Illinois,15.4,https://www.espn.com/mens-college-basketball/player/_/id/5214640/kasparas-jakucionis
+49,2,East,Chris Youngblood G,Alabama,10.2,https://www.espn.com/mens-college-basketball/player/_/id/4706557/chris-youngblood
+50,8,MW,Graham Ike F,Gonzaga,17,https://www.espn.com/mens-college-basketball/player/_/id/4703396/graham-ike
+51,4,West,Julian Reese F,Maryland,13.3,https://www.espn.com/mens-college-basketball/player/_/id/4683742/julian-reese
+52,2,South,Jase Richardson G,Michigan St.,11,https://www.espn.com/mens-college-basketball/player/_/id/5239561/jase-richardson
+53,1,West,Thomas Haugh F,Florida,9.1,https://www.espn.com/mens-college-basketball/player/_/id/5080489/thomas-haugh
+54,3,South,Keshon Gilbert G,Iowa State,13.8,https://www.espn.com/mens-college-basketball/player/_/id/4585618/keshon-gilbert
+55,8,South,Chucky Hepburn G,Louisville,16.3,https://www.espn.com/mens-college-basketball/player/_/id/4590360/chucky-hepburn
+56,1,East,Sion James G,Duke,8.2,https://www.espn.com/mens-college-basketball/player/_/id/4602025/sion-james
+57,1,East,Khaman Maluach C,Duke,8.2,https://www.espn.com/mens-college-basketball/player/_/id/5203685/khaman-maluach
+58,5,South,Danny Wolf C,Michigan ,12.4,https://www.espn.com/mens-college-basketball/player/_/id/5107173/danny-wolf
+59,6,East,Richie Saunders F,BYU,16.1,https://www.espn.com/mens-college-basketball/player/_/id/5105462/richie-saunders
+60,9,South,Steven Ashworth G,Creighton,16.6,https://www.espn.com/mens-college-basketball/player/_/id/4701991/steven-ashworth
+61,4,South,Wade Taylor IV G,Texas A&M,15.2,https://www.espn.com/mens-college-basketball/player/_/id/4683833/wade-taylor-iv
+62,5,MW,Ian Schieffelin F,Clemson,13.1,https://www.espn.com/mens-college-basketball/player/_/id/4693954/ian-schieffelin
+63,1,East,Isaiah Evans G,Duke,7.9,https://www.espn.com/mens-college-basketball/player/_/id/5061585/isaiah-evans
+64,7,West,Hunter Dickinson C,Kansas,16.9,https://www.espn.com/mens-college-basketball/player/_/id/4432180/hunter-dickinson
+65,4,MW,Fletcher Loyer G,Purdue,14.1,https://www.espn.com/mens-college-basketball/player/_/id/5105853/fletcher-loyer
+66,5,South,Tre Donaldson G,Michigan ,11.9,https://www.espn.com/mens-college-basketball/player/_/id/4837356/tre-donaldson
+67,6,South,Sean Pedulla G,Ole Miss,15.2,https://www.espn.com/mens-college-basketball/player/_/id/4709131/sean-pedulla
+68,4,South,Zhuric Phelps G,Texas A&M,14.6,https://www.espn.com/mens-college-basketball/player/_/id/4699725/zhuric-phelps
+69,4,West,Selton Miguel G,Maryland,11.9,https://www.espn.com/mens-college-basketball/player/_/id/4433187/selton-miguel
+70,8,West,Liam McNeeley F,UConn,15.3,https://www.espn.com/mens-college-basketball/player/_/id/5239590/liam-mcneeley
+71,8,South,Terrence Edwards Jr. G,Louisville,15.1,https://www.espn.com/mens-college-basketball/player/_/id/4702766/terrence-edwards-jr
+72,1,West,Denzel Aberdeen G,Florida,8.3,https://www.espn.com/mens-college-basketball/player/_/id/5105527/denzel-aberdeen
+73,3,South,Joshua Jefferson F,Iowa State,12.7,https://www.espn.com/mens-college-basketball/player/_/id/4870564/joshua-jefferson
+74,8,West,Solo Ball G,UConn,14.9,https://www.espn.com/mens-college-basketball/player/_/id/4895737/solo-ball
+75,6,West,Caleb Grill G,Missouri,14.3,https://www.espn.com/mens-college-basketball/player/_/id/4431973/caleb-grill
+76,1,MW,Terrance Arceneaux G,Houston,7.6,https://www.espn.com/mens-college-basketball/player/_/id/5106059/terrance-arceneaux
+77,7,South,David Joplin F,Marquette,13.4,https://www.espn.com/mens-college-basketball/player/_/id/4684306/david-joplin
+78,2,West,Deivon Smith G,St. Johns,9.9,https://www.espn.com/mens-college-basketball/player/_/id/4433184/deivon-smith
+79,8,East,Josh Hubbard G,Mississippi St.,18.3,https://www.espn.com/mens-college-basketball/player/_/id/4895740/josh-hubbard
+80,6,West,Mark Mitchell G,Missouri,13.9,https://www.espn.com/mens-college-basketball/player/_/id/4433285/mark-mitchell
+81,6,MW,Tomislav Ivisic C,Illinois,12.6,https://www.espn.com/mens-college-basketball/player/_/id/5214642/tomislav-ivisic
+82,8,West,Alex Karaban F,UConn,14.3,https://www.espn.com/mens-college-basketball/player/_/id/4917149/alex-karaban
+83,5,West,Tyrese Hunter G,Memphis,14,https://www.espn.com/mens-college-basketball/player/_/id/4683751/tyrese-hunter
+84,5,MW,Viktor Lakhin C,Clemson,11.5,https://www.espn.com/mens-college-basketball/player/_/id/4701192/viktor-lakhin
+85,8,South,Reyne Smith G,Louisville,13.8,https://www.espn.com/mens-college-basketball/player/_/id/4896994/reyne-smith
+86,4,East,Jaden Bradley G,Arizona,11.6,https://www.espn.com/mens-college-basketball/player/_/id/4432737/jaden-bradley
+87,6,West,Tamar Bates G,Missouri,13.3,https://www.espn.com/mens-college-basketball/player/_/id/4683933/tamar-bates
+88,5,West,Dain Dainja F,Memphis,13.5,https://www.espn.com/mens-college-basketball/player/_/id/4432189/dain-dainja
+89,7,East,Augustas Marciulionis G,St. Mary's,14.4,https://www.espn.com/mens-college-basketball/player/_/id/4897197/augustas-marciulionis
+90,3,East,Nolan Winter F,Wisconsin,9.9,https://www.espn.com/mens-college-basketball/player/_/id/4895783/nolan-winter
+91,6,MW,Will Riley F,Illinois,11.9,https://www.espn.com/mens-college-basketball/player/_/id/5144126/will-riley
+92,2,MW,Felix Okpara F,Tennessee,7.6,https://www.espn.com/mens-college-basketball/player/_/id/5105841/felix-okpara
+93,5,South,Roddy Gayle Jr. G,Michigan ,10.2,https://www.espn.com/mens-college-basketball/player/_/id/5105836/roddy-gayle-jr
+94,5,MW,Jaeden Zackery G,Clemson,11,https://www.espn.com/mens-college-basketball/player/_/id/4896615/jaeden-zackery
+95,3,South,Milan Momcilovic F,Iowa State,11.2,https://www.espn.com/mens-college-basketball/player/_/id/4848637/milan-momcilovic
+96,3,East,Max Klesmit G,Wisconsin,9.7,https://www.espn.com/mens-college-basketball/player/_/id/4703885/max-klesmit
+97,5,South,Nimari Burnett G,Michigan ,10.1,https://www.espn.com/mens-college-basketball/player/_/id/4433138/nimari-burnett
+98,7,MW,Tyler Bilodeau F,UCLA,14.1,https://www.espn.com/mens-college-basketball/player/_/id/5105626/tyler-bilodeau
+99,5,East,Jackson Shelstad G,Oregon,13.6,https://www.espn.com/mens-college-basketball/player/_/id/4845361/jackson-shelstad
+100,2,South,Tre Holloman G,Michigan St.,8.6,https://www.espn.com/mens-college-basketball/player/_/id/5105816/tre-holloman
+101,3,East,Steven Crowl F,Wisconsin,9.6,https://www.espn.com/mens-college-basketball/player/_/id/4588201/steven-crowl
+102,3,MW,Lamont Butler G,Kentucky,12,https://www.espn.com/mens-college-basketball/player/_/id/4433183/lamont-butler
+103,8,MW,Khalif Battle G,Gonzaga,12.9,https://www.espn.com/mens-college-basketball/player/_/id/4431719/khalif-battle
+104,5,East,Nate Bittle C,Oregon,13.4,https://www.espn.com/mens-college-basketball/player/_/id/4432586/nate-bittle
+105,3,West,Christian Anderson G,Texas Tech,10.2,https://www.espn.com/mens-college-basketball/player/_/id/5060701/christian-anderson
+106,12,South,Aniwaniwa Tait-Jones G,UC San Diego,19.8,https://www.espn.com/mens-college-basketball/player/_/id/4711203/aniwaniwa-tait-jones
+107,4,East,KJ Lewis G,Arizona,10.8,https://www.espn.com/mens-college-basketball/player/_/id/5174952/kj-lewis
+108,11,West,Bennett Stirtz G,Drake,18.9,https://www.espn.com/mens-college-basketball/player/_/id/5241364/bennett-stirtz
+109,3,South,Tamin Lipsey G,Iowa State,10.8,https://www.espn.com/mens-college-basketball/player/_/id/5106254/tamin-lipsey
+110,7,West,Zeke Mayo G,Kansas,13.8,https://www.espn.com/mens-college-basketball/player/_/id/4897251/zeke-mayo
+111,6,MW,Kylan Boswell G,Illinois,11.3,https://www.espn.com/mens-college-basketball/player/_/id/4684269/kylan-boswell
+112,8,South,J'Vonne Hadley G,Louisville,12.3,https://www.espn.com/mens-college-basketball/player/_/id/4702784/jvonne-hadley
+113,2,West,Aaron Scott G,St. Johns,8.4,https://www.espn.com/mens-college-basketball/player/_/id/4897517/aaron-scott
+114,11(p/i,MW,Tre Johnson G,Texas,20.6,https://www.espn.com/mens-college-basketball/player/_/id/5238230/tre-johnson
+115,2,South,Jaxon Kohler F,Michigan St.,7.9,https://www.espn.com/mens-college-basketball/player/_/id/5105815/jaxon-kohler
+116,10,South,Donovan Dent G,New Mexico,20.4,https://www.espn.com/mens-college-basketball/player/_/id/5107782/donovan-dent
+117,7,East,Paulius Murauskas F,St. Mary's,12.8,https://www.espn.com/mens-college-basketball/player/_/id/5174955/paulius-murauskas
+118,2,East,Clifford Omoruyi C,Alabama,7.1,https://www.espn.com/mens-college-basketball/player/_/id/4433155/clifford-omoruyi
+119,2,East,Derrion Reid F,Alabama,7.1,https://www.espn.com/mens-college-basketball/player/_/id/5095155/derrion-reid
+120,7,South,Stevie Mitchell G,Marquette,11.1,https://www.espn.com/mens-college-basketball/player/_/id/4683840/stevie-mitchell
+121,3,MW,Koby Brea G,Kentucky,11,https://www.espn.com/mens-college-basketball/player/_/id/4591259/koby-brea
+122,2,South,Coen Carr F,Michigan St.,7.8,https://www.espn.com/mens-college-basketball/player/_/id/4872740/coen-carr
+123,2,West,Simeon Wilcher G,St. Johns,8.2,https://www.espn.com/mens-college-basketball/player/_/id/4683785/simeon-wilcher
+124,3,MW,Amari Williams C,Kentucky,10.9,https://www.espn.com/mens-college-basketball/player/_/id/4702745/amari-williams
+125,1,MW,Mylik Wilson G,Houston,6.2,https://www.espn.com/mens-college-basketball/player/_/id/4432902/mylik-wilson
+126,3,West,Elijah Hawkins G,Texas Tech,9.3,https://www.espn.com/mens-college-basketball/player/_/id/4897766/elijah-hawkins
+127,9,East,Norchad Omier F,Baylor,15.7,https://www.espn.com/mens-college-basketball/player/_/id/4702134/norchad-omier
+128,14,South,Jacob Ognacevic F,Lipscomb,20.3,https://www.espn.com/mens-college-basketball/player/_/id/4703983/jacob-ognacevic
+129,9,West,Jeremiah Fears G,Oklahoma,16.4,https://www.espn.com/mens-college-basketball/player/_/id/5144091/jeremiah-fears
+130,9,West,Jalon Moore F,Oklahoma,16.4,https://www.espn.com/mens-college-basketball/player/_/id/4701819/jalon-moore
+131,7,South,Chase Ross G,Marquette,10.8,https://www.espn.com/mens-college-basketball/player/_/id/5105598/chase-ross
+132,2,East,Mouhamed Dioubate F,Alabama,6.9,https://www.espn.com/mens-college-basketball/player/_/id/4895780/mouhamed-dioubate
+133,8,MW,Nolan Hickman G,Gonzaga,11.4,https://www.espn.com/mens-college-basketball/player/_/id/4683737/nolan-hickman
+134,2,South,Frankie Fidler F,Michigan St.,7.5,https://www.espn.com/mens-college-basketball/player/_/id/4897263/frankie-fidler
+135,6,MW,Tre White G,Illinois,10,https://www.espn.com/mens-college-basketball/player/_/id/5105643/tre-white
+136,6,South,Jaemyn Brakefield F,Ole Miss,11,https://www.espn.com/mens-college-basketball/player/_/id/4432169/jaemyn-brakefield
+137,6,South,Matthew Murrell G,Ole Miss,11,https://www.espn.com/mens-college-basketball/player/_/id/4702442/matthew-murrell
+138,1,MW,Joseph Tugler F,Houston,5.8,https://www.espn.com/mens-college-basketball/player/_/id/5060700/joseph-tugler
+139,8,MW,Ryan Nembhard G,Gonzaga,10.9,https://www.espn.com/mens-college-basketball/player/_/id/4433629/ryan-nembhard
+140,4,East,Henri Veesaar F,Arizona,9.3,https://www.espn.com/mens-college-basketball/player/_/id/5105571/henri-veesaar
+141,5,West,Colby Rogers G,Memphis,10.9,https://www.espn.com/mens-college-basketball/player/_/id/4592921/colby-rogers
+142,9,East,VJ Edgecombe G,Baylor,14.7,https://www.espn.com/mens-college-basketball/player/_/id/5124612/vj-edgecombe
+143,3,MW,Andrew Carr F,Kentucky,10,https://www.espn.com/mens-college-basketball/player/_/id/4702743/andrew-carr
+144,9,South,Jamiya Neal G,Creighton,11.3,https://www.espn.com/mens-college-basketball/player/_/id/4837237/jamiya-neal
+145,7,MW,Eric Dailey Jr. G,UCLA,11.6,https://www.espn.com/mens-college-basketball/player/_/id/4610012/eric-dailey-jr
+146,6,East,Egor Demin G,BYU,10.8,https://www.espn.com/mens-college-basketball/player/_/id/5243213/egor-demin
+147,8,MW,Braden Huff F,Gonzaga,10.7,https://www.espn.com/mens-college-basketball/player/_/id/4894445/braden-huff
+148,12,South,Tyler McGhie G,UC San Diego,16.5,https://www.espn.com/mens-college-basketball/player/_/id/4703883/tyler-mcghie
+149,1,East,Caleb Foster G,Duke,5.4,https://www.espn.com/mens-college-basketball/player/_/id/4711256/caleb-foster
+150,6,South,Dre Davis G,Ole Miss,10.5,https://www.espn.com/mens-college-basketball/player/_/id/4701318/dre-davis
+151,1,West,Rueben Chinyelu C,Florida,5.9,https://www.espn.com/mens-college-basketball/player/_/id/5174971/rueben-chinyelu
+152,6,South,Jaylen Murray G,Ole Miss,10.4,https://www.espn.com/mens-college-basketball/player/_/id/4683865/jaylen-murray
+153,2,MW,Jahmai Mashack G,Tennessee,6,https://www.espn.com/mens-college-basketball/player/_/id/4683934/jahmai-mashack
+154,5,MW,Chauncey Wiggins F,Clemson,8.7,https://www.espn.com/mens-college-basketball/player/_/id/5105448/chauncey-wiggins
+155,6,South,Malik Dia F,Ole Miss,10.3,https://www.espn.com/mens-college-basketball/player/_/id/4712862/malik-dia
+156,2,South,Jeremy Fears Jr. G,Michigan St.,6.8,https://www.espn.com/mens-college-basketball/player/_/id/4711255/jeremy-fears-jr
+157,11,East,Max Shulga G,VCU,15.5,https://www.espn.com/mens-college-basketball/player/_/id/4701992/max-shulga
+158,15,West,Marquel Sutton F,Omaha,18.8,https://www.espn.com/mens-college-basketball/player/_/id/5107264/marquel-sutton
+159,8,West,Tarris Reed Jr. C,UConn,10.2,https://www.espn.com/mens-college-basketball/player/_/id/5105809/tarris-reed-jr
+160,11,East,Joe Bamisile G,VCU,15.2,https://www.espn.com/mens-college-basketball/player/_/id/4432537/joe-bamisile
+161,4,East,Tobe Awaka F,Arizona,8.5,https://www.espn.com/mens-college-basketball/player/_/id/5105555/tobe-awaka
+162,4,South,Pharrel Payne F,Texas A&M,9.6,https://www.espn.com/mens-college-basketball/player/_/id/5105823/pharrel-payne
+163,12,West,Nique Clifford G,Colorado St.,17.8,https://www.espn.com/mens-college-basketball/player/_/id/4702384/nique-clifford
+164,3,West,Kevin Overton G,Texas Tech,7.9,https://www.espn.com/mens-college-basketball/player/_/id/5176314/kevin-overton
+165,6,West,Anthony Robinson II G,Missouri,9.7,https://www.espn.com/mens-college-basketball/player/_/id/5054085/anthony-robinson-ii
+166,8,MW,Ben Gregg F,Gonzaga,9.8,https://www.espn.com/mens-college-basketball/player/_/id/4711313/ben-gregg
+167,5,East,TJ Bamba G,Oregon,10.2,https://www.espn.com/mens-college-basketball/player/_/id/4596365/tj-bamba
+168,13,South,John Poulakidas G,Yale,18.9,https://www.espn.com/mens-college-basketball/player/_/id/4898238/john-poulakidas
+169,3,South,Dishon Jackson C,Iowa State,8.3,https://www.espn.com/mens-college-basketball/player/_/id/4432926/dishon-jackson
+170,5,East,Keeshawn Barthelemy G,Oregon,10.1,https://www.espn.com/mens-college-basketball/player/_/id/5105621/keeshawn-barthelemy
+171,9,MW,Asa Newell F,Georgia,15.1,https://www.espn.com/mens-college-basketball/player/_/id/4873201/asa-newell
+172,7,East,Mitchell Saxen C,St. Mary's,10.4,https://www.espn.com/mens-college-basketball/player/_/id/4701182/mitchell-saxen
+173,11(p/i,South,RJ Davis G,North Carolina,17.2,https://www.espn.com/mens-college-basketball/player/_/id/4433176/rj-davis
+174,1,South,Jahki Howard F,Auburn,5.2,https://www.espn.com/mens-college-basketball/player/_/id/4869769/jahki-howard
+175,1,East,Mason Gillis F,Duke,4.8,https://www.espn.com/mens-college-basketball/player/_/id/4431753/mason-gillis
+176,10,MW,Ian Martinez G,Utah St.,17,https://www.espn.com/mens-college-basketball/player/_/id/4601026/ian-martinez
+177,4,East,Trey Townsend F,Arizona,8,https://www.espn.com/mens-college-basketball/player/_/id/4702721/trey-townsend
+178,1,South,Dylan Cardwell C,Auburn,5.1,https://www.espn.com/mens-college-basketball/player/_/id/4433174/dylan-cardwell
+179,2,East,Jarin Stevenson F,Alabama,5.6,https://www.espn.com/mens-college-basketball/player/_/id/4873181/jarin-stevenson
+180,3,East,Kamari McGee G,Wisconsin,6.9,https://www.espn.com/mens-college-basketball/player/_/id/4897723/kamari-mcgee
+181,6,MW,Ben Humrichous F,Illinois,8.3,https://www.espn.com/mens-college-basketball/player/_/id/5177736/ben-humrichous
+182,5,South,Will Tschetter F,Michigan ,7.1,https://www.espn.com/mens-college-basketball/player/_/id/4684596/will-tschetter
+183,6,East,Trevin Knell G,BYU,9.2,https://www.espn.com/mens-college-basketball/player/_/id/4593744/trevin-knell
+184,16,West,Brian Moore Jr. G,Norfolk St.,18.9,https://www.espn.com/mens-college-basketball/player/_/id/5107895/brian-moore-jr
+185,7,MW,Sebastian Mack G,UCLA,9.8,https://www.espn.com/mens-college-basketball/player/_/id/4711270/sebastian-mack
+186,1,MW,Ja'Vier Francis F,Houston,4.8,https://www.espn.com/mens-college-basketball/player/_/id/4684301/javier-francis
+187,11,West,Boogie Fland,Arkansas,15.1,https://www.espn.com/mens-college-basketball/player/_/id/4592495/hason-ward
+188,10,East,Jason Edwards G,Vanderbilt,16.7,https://www.espn.com/mens-college-basketball/player/_/id/5175064/jason-edwards
+189,7,East,Luke Barrett F,St. Mary's,9.7,https://www.espn.com/mens-college-basketball/player/_/id/4701184/luke-barrett
+190,16,MW,Ray'Sean Taylor G,SIUE,19.3,https://www.espn.com/mens-college-basketball/player/_/id/4703380/raysean-taylor
+191,8,East,KeShawn Murphy F,Mississippi St.,11.6,https://www.espn.com/mens-college-basketball/player/_/id/4683756/keshawn-murphy
+192,4,East,Anthony Dell'Orso G,Arizona,7.6,https://www.espn.com/mens-college-basketball/player/_/id/5108141/anthony-dellorso
+193,15,South,Rafael Pinzon G,Bryant,18.6,https://www.espn.com/mens-college-basketball/player/_/id/4683951/rafael-pinzon
+194,9,East,Robert Wright III G,Baylor,12,https://www.espn.com/mens-college-basketball/player/_/id/5060709/robert-wright-iii
+195,1,West,Sam Alexis,Florida,4.9,https://www.espn.com/mens-college-basketball/player/_/id/4431993/dj-horne
+196,11(p/i,MW,Zach Freemantle F,Xavier,17.1,https://www.espn.com/mens-college-basketball/player/_/id/4432869/zach-freemantle
+197,6,East,Fousseyni Traore C,BYU,8.7,https://www.espn.com/mens-college-basketball/player/_/id/4712348/fousseyni-traore
+198,6,West,Tony Perkins G,Missouri,8.3,https://www.espn.com/mens-college-basketball/player/_/id/4433130/tony-perkins
+199,2,MW,Cade Phillips F,Tennessee,4.8,https://www.espn.com/mens-college-basketball/player/_/id/4848640/cade-phillips
+200,2,South,Xavier Booker F,Michigan St.,5.5,https://www.espn.com/mens-college-basketball/player/_/id/4711304/xavier-booker
+201,9,MW,Silas Demary Jr. G,Georgia,13,https://www.espn.com/mens-college-basketball/player/_/id/5054083/silas-demary-jr
+202,7,West,Dajuan Harris Jr. G,Kansas,9.1,https://www.espn.com/mens-college-basketball/player/_/id/4431983/dajuan-harris-jr
+203,5,East,Brandon Angel F,Oregon,8.6,https://www.espn.com/mens-college-basketball/player/_/id/4590354/brandon-angel
+204,7,West,KJ Adams Jr. F,Kansas,9,https://www.espn.com/mens-college-basketball/player/_/id/4433259/kj-adams-jr
+205,11(p/i,MW,Ryan Conwell G,Xavier,16,https://www.espn.com/mens-college-basketball/player/_/id/5107157/ryan-conwell
+206,7,South,Ben Gold F,Marquette,7.6,https://www.espn.com/mens-college-basketball/player/_/id/5105599/ben-gold
+207,10,MW,Mason Falslev G,Utah St.,14.6,https://www.espn.com/mens-college-basketball/player/_/id/5107864/mason-falslev
+208,13,South,Nick Townsend F,Yale,15.6,https://www.espn.com/mens-college-basketball/player/_/id/5107174/nick-townsend
+209,6,MW,Morez Johnson Jr. F,Illinois,7.2,https://www.espn.com/mens-college-basketball/player/_/id/4873153/morez-johnson-jr
+210,13,MW,Kezza Giffa G,High Point,14.6,https://www.espn.com/mens-college-basketball/player/_/id/4897575/kezza-giffa
+211,7,East,Mikey Lewis G,St. Mary's,8.6,https://www.espn.com/mens-college-basketball/player/_/id/5240980/mikey-lewis
+212,13,MW,D'Maurian Williams G,High Point,14.5,https://www.espn.com/mens-college-basketball/player/_/id/4702065/dmaurian-williams
+213,8,West,Hassan Diarra G,UConn,8.1,https://www.espn.com/mens-college-basketball/player/_/id/4433160/hassan-diarra
+214,7,East,Jordan Ross G,St. Mary's,8.5,https://www.espn.com/mens-college-basketball/player/_/id/4711402/jordan-ross
+215,9,East,Jeremy Roach G,Baylor,10.7,https://www.espn.com/mens-college-basketball/player/_/id/4433135/jeremy-roach
+216,4,South,Henry Coleman III F,Texas A&M,7.6,https://www.espn.com/mens-college-basketball/player/_/id/4432186/henry-coleman-iii
+217,10,South,Nelly Junior Joseph C,New Mexico,13.4,https://www.espn.com/mens-college-basketball/player/_/id/4703015/nelly-junior-joseph
+218,2,South,Carson Cooper C,Michigan St.,5.1,https://www.espn.com/mens-college-basketball/player/_/id/5105817/carson-cooper
+219,6,MW,Dra Gibbs-Lawhorn G,Illinois,6.9,https://www.espn.com/mens-college-basketball/player/_/id/4711259/dra-gibbs-lawhorn
+220,13,West,JaKobe Coles F,Grand Canyon,14.8,https://www.espn.com/mens-college-basketball/player/_/id/4432282/jakobe-coles
+221,16(p/i,East,Matt Rogers F,American ,17.2,https://www.espn.com/mens-college-basketball/player/_/id/4575108/matt-rogers
+222,4,East,Carter Bryant F,Arizona,6.5,https://www.espn.com/mens-college-basketball/player/_/id/5061568/carter-bryant
+223,11(p/i,South,Ian Jackson G,North Carolina,13.5,https://www.espn.com/mens-college-basketball/player/_/id/4869770/ian-jackson
+224,13,MW,Kimani Hamilton F,High Point,13.8,https://www.espn.com/mens-college-basketball/player/_/id/5105538/kimani-hamilton
+225,6,East,Kanon Catchings F,BYU,7.6,https://www.espn.com/mens-college-basketball/player/_/id/5243212/kanon-catchings
+226,13,West,Tyon Grant-Foster G,Grand Canyon,14.5,https://www.espn.com/mens-college-basketball/player/_/id/4700527/tyon-grant-foster
+227,14,South,Will Pruitt G,Lipscomb,13.2,https://www.espn.com/mens-college-basketball/player/_/id/4590356/will-pruitt
+228,7,MW,Kobe Johnson G,UCLA,8.1,https://www.espn.com/mens-college-basketball/player/_/id/4683857/kobe-johnson
+229,2,South,Szymon Zapala C,Michigan St.,4.9,https://www.espn.com/mens-college-basketball/player/_/id/4701993/szymon-zapala
+230,11(p/i,MW,Arthur Kaluma F,Texas,12.7,https://www.espn.com/mens-college-basketball/player/_/id/4433599/arthur-kaluma
+231,11,West,Daniel Abreu F,Drake,11,https://www.espn.com/mens-college-basketball/player/_/id/5241368/daniel-abreu
+232,13,East,Nate Johnson G,Akron,13.5,https://www.espn.com/mens-college-basketball/player/_/id/4898278/nate-johnson
+233,6,East,Dallin Hall G,BYU,7.4,https://www.espn.com/mens-college-basketball/player/_/id/5105464/dallin-hall
+234,6,East,Dawson Baker G,BYU,7.4,https://www.espn.com/mens-college-basketball/player/_/id/4702626/dawson-baker
+235,15,East,Kam Woods G,Robert Morris,14.6,https://www.espn.com/mens-college-basketball/player/_/id/4702046/kam-woods
+236,8,East,Claudell Harris Jr. G,Mississippi St.,9.5,https://www.espn.com/mens-college-basketball/player/_/id/4896985/claudell-harris-jr
+237,6,West,Trent Pierce G,Missouri,7.2,https://www.espn.com/mens-college-basketball/player/_/id/5037881/trent-pierce
+238,15,MW,Corey Tripp G,Wofford,14.4,https://www.espn.com/mens-college-basketball/player/_/id/4897355/corey-tripp
+239,14,West,Donovan Newby G,UNC Wilm,14.6,https://www.espn.com/mens-college-basketball/player/_/id/4702932/donovan-newby
+240,15,South,Earl Timberlake G,Bryant,15.2,https://www.espn.com/mens-college-basketball/player/_/id/4432193/earl-timberlake
+241,8,East,Riley Kugel G,Mississippi St.,9.4,https://www.espn.com/mens-college-basketball/player/_/id/5105529/riley-kugel
+242,12,South,Hayden Gray G,UC San Diego,11.2,https://www.espn.com/mens-college-basketball/player/_/id/5176420/hayden-gray
+243,15,East,Alvaro Folgueiras F,Robert Morris,14.3,https://www.espn.com/mens-college-basketball/player/_/id/5177211/alvaro-folgueiras
+244,11,East,Phillip Russell G,VCU,10.9,https://www.espn.com/mens-college-basketball/player/_/id/4701120/phillip-russell
+245,7,MW,Skyy Clark G,UCLA,7.7,https://www.espn.com/mens-college-basketball/player/_/id/5105794/skyy-clark
+246,8,South,James Scott F,Louisville,7.2,https://www.espn.com/mens-college-basketball/player/_/id/5102798/james-scott
+247,5,East,Jadrian Tracey G,Oregon,7.4,https://www.espn.com/mens-college-basketball/player/_/id/4701030/jadrian-tracey
+248,13,East,Tavari Johnson G,Akron,13,https://www.espn.com/mens-college-basketball/player/_/id/5108059/tavari-johnson
+249,15,West,JJ White G,Omaha,13.2,https://www.espn.com/mens-college-basketball/player/_/id/5107260/jj-white
+250,9,South,Jackson McAndrew F,Creighton,7.4,https://www.espn.com/mens-college-basketball/player/_/id/5061591/jackson-mcandrew
+251,11,West,Mitch Mascari G,Drake,10.4,https://www.espn.com/mens-college-basketball/player/_/id/5241365/mitch-mascari
+252,9,West,Duke Miles G,Oklahoma,9.9,https://www.espn.com/mens-college-basketball/player/_/id/4702049/duke-miles
+253,8,West,Samson Johnson C,UConn,7.1,https://www.espn.com/mens-college-basketball/player/_/id/4683752/samson-johnson
+254,5,MW,Dillon Hunter G,Clemson,5.8,https://www.espn.com/mens-college-basketball/player/_/id/5105445/dillon-hunter
+255,8,MW,Michael Ajayi G,Gonzaga,6.9,https://www.espn.com/mens-college-basketball/player/_/id/5176517/michael-ajayi
+256,13,South,Bez Mbeng G,Yale,13.4,https://www.espn.com/mens-college-basketball/player/_/id/4898237/bez-mbeng
+257,3,West,Federiko Federiko F,Texas Tech,5.5,https://www.espn.com/mens-college-basketball/player/_/id/5105412/federiko-federiko
+258,4,MW,C.J. Cox G,Purdue,6.3,https://www.espn.com/mens-college-basketball/player/_/id/5175591/cj-cox
+259,5,West,Nicholas Jourdain F,Memphis,6.9,https://www.espn.com/mens-college-basketball/player/_/id/4701221/nicholas-jourdain
+260,10,South,Mustapha Amzil F,New Mexico,11.7,https://www.espn.com/mens-college-basketball/player/_/id/4711607/mustapha-amzil
+261,11(p/i,South,Miles Byrd G,San Diego St.,13,https://www.espn.com/mens-college-basketball/player/_/id/5107804/miles-byrd
+262,11(p/i,South,Nick Boyd G,San Diego St.,13,https://www.espn.com/mens-college-basketball/player/_/id/4702654/nick-boyd
+263,11,East,Zeb Jackson G,VCU,10.4,https://www.espn.com/mens-college-basketball/player/_/id/4433172/zeb-jackson
+264,11(p/i,South,Seth Trimble G,North Carolina,12.1,https://www.espn.com/mens-college-basketball/player/_/id/4712836/seth-trimble
+265,8,East,RJ Melendez F,Mississippi St.,8.8,https://www.espn.com/mens-college-basketball/player/_/id/4683738/rj-melendez
+266,15,East,Amarion Dickerson G,Robert Morris,13.4,https://www.espn.com/mens-college-basketball/player/_/id/5241689/amarion-dickerson
+267,14,South,Joe Anderson G,Lipscomb,11.8,https://www.espn.com/mens-college-basketball/player/_/id/4703811/joe-anderson
+268,12,South,Nordin Kapic F,UC San Diego,10.4,https://www.espn.com/mens-college-basketball/player/_/id/5112189/nordin-kapic
+269,14,South,Gyasi Powell G,Lipscomb,11.7,https://www.espn.com/mens-college-basketball/player/_/id/4897562/gyasi-powell
+270,6,East,Keba Keita C,BYU,6.7,https://www.espn.com/mens-college-basketball/player/_/id/5105647/keba-keita
+271,11,West,Tavion Banks G,Drake,9.9,https://www.espn.com/mens-college-basketball/player/_/id/5241363/tavion-banks
+272,12,MW,Javohn Garcia G,McNeese St.,12.6,https://www.espn.com/mens-college-basketball/player/_/id/4701125/javohn-garcia
+273,10,West,Johnell Davis G,Arkansas,11,https://www.espn.com/mens-college-basketball/player/_/id/4702655/johnell-davis
+274,7,MW,Dylan Andrews G,UCLA,7.1,https://www.espn.com/mens-college-basketball/player/_/id/5105636/dylan-andrews
+275,3,MW,Brandon Garrison F,Kentucky,6.1,https://www.espn.com/mens-college-basketball/player/_/id/4711306/brandon-garrison
+276,12,MW,Sincere Parker G,McNeese St.,12.4,https://www.espn.com/mens-college-basketball/player/_/id/5105984/sincere-parker
+277,9,East,Jayden Nunn G,Baylor,8.8,https://www.espn.com/mens-college-basketball/player/_/id/4896614/jayden-nunn
+278,6,West,Marques Warrick G,Missouri,6.4,https://www.espn.com/mens-college-basketball/player/_/id/4702714/marques-warrick
+279,15,West,Tony Osburn G,Omaha,12.1,https://www.espn.com/mens-college-basketball/player/_/id/5107268/tony-osburn
+280,12,East,Kaden Metheny G,Liberty,13.2,https://www.espn.com/mens-college-basketball/player/_/id/4703572/kaden-metheny
+281,3,MW,Ansley Almonor F,Kentucky,6,https://www.espn.com/mens-college-basketball/player/_/id/4897995/ansley-almonor
+282,10,South,Tru Washington G,New Mexico,11,https://www.espn.com/mens-college-basketball/player/_/id/4845368/tru-washington
+283,4,South,Manny Obaseki G,Texas A&M,6.2,https://www.espn.com/mens-college-basketball/player/_/id/4433277/manny-obaseki
+284,9,East,Langston Love G,Baylor,8.7,https://www.espn.com/mens-college-basketball/player/_/id/4433265/langston-love
+285,10,West,D.J. Wagner G,Arkansas,10.7,https://www.espn.com/mens-college-basketball/player/_/id/4683777/dj-wagner
+286,12,West,Jalen Lake G,Colorado St.,11.5,https://www.espn.com/mens-college-basketball/player/_/id/4897514/jalen-lake
+287,14,MW,Tayton Conerway G,Troy,14.1,https://www.espn.com/mens-college-basketball/player/_/id/5176737/tayton-conerway
+288,12,East,Taelon Peter G,Liberty,12.8,https://www.espn.com/mens-college-basketball/player/_/id/4703421/taelon-peter
+289,15,South,Barry Evans F,Bryant,13.1,https://www.espn.com/mens-college-basketball/player/_/id/5105987/barry-evans
+290,9,MW,Dakota Leffew G,Georgia,9.7,https://www.espn.com/mens-college-basketball/player/_/id/4703167/dakota-leffew
+291,16(p/i,South,CJ Hines G,Alabama St.,14.4,https://www.espn.com/mens-college-basketball/player/_/id/5177528/cj-hines
+292,7,West,Rylan Griffen G,Kansas,6.8,https://www.espn.com/mens-college-basketball/player/_/id/4683682/rylan-griffen
+293,11(p/i,MW,Jordan Pope G,Texas,10.6,https://www.espn.com/mens-college-basketball/player/_/id/5105624/jordan-pope
+294,16(p/i,South,Amarr Knox G,Alabama St.,14.3,https://www.espn.com/mens-college-basketball/player/_/id/4812368/amarr-knox
+295,3,West,Kerwin Walton G,Texas Tech,4.9,https://www.espn.com/mens-college-basketball/player/_/id/4567079/kerwin-walton
+296,14,East,Money Williams G,Montana,13.5,https://www.espn.com/mens-college-basketball/player/_/id/5177694/money-williams
+297,2,MW,Darlinstone Dubar G,Tennessee,3.5,https://www.espn.com/mens-college-basketball/player/_/id/4598640/darlinstone-dubar
+298,9,MW,Blue Cain G,Georgia,9.5,https://www.espn.com/mens-college-basketball/player/_/id/5174661/blue-cain
+299,15,MW,Kyler Filewich C,Wofford,11.9,https://www.espn.com/mens-college-basketball/player/_/id/4703923/kyler-filewich
+300,13,West,Ray Harrison G,Grand Canyon,11.6,https://www.espn.com/mens-college-basketball/player/_/id/4702195/ray-harrison
+301,10,West,Zvonimir Ivisic F,Arkansas,9.9,https://www.espn.com/mens-college-basketball/player/_/id/5174665/zvonimir-ivisic
+302,11,East,Jack Clark F,VCU,9,https://www.espn.com/mens-college-basketball/player/_/id/4397152/jack-clark
+303,1,East,Patrick Ngongba II C,Duke,3,https://www.espn.com/mens-college-basketball/player/_/id/4873209/patrick-ngongba-ii
+304,16(p/i,South,Riley Parker G,St. Francis,13.4,https://www.espn.com/mens-college-basketball/player/_/id/5242402/riley-parker
+305,6,East,Mawot Mag F,BYU,5.9,https://www.espn.com/mens-college-basketball/player/_/id/4602948/mawot-mag
+306,5,East,Kwame Evans Jr. F,Oregon,6.1,https://www.espn.com/mens-college-basketball/player/_/id/4683769/kwame-evans-jr
+307,9,West,Brycen Goodine G,Oklahoma,8.3,https://www.espn.com/mens-college-basketball/player/_/id/4431716/brycen-goodine
+308,4,South,Andersson Garcia F,Texas A&M,5.6,https://www.espn.com/mens-college-basketball/player/_/id/4702431/andersson-garcia
+309,14,East,Malik Moore G,Montana,12.8,https://www.espn.com/mens-college-basketball/player/_/id/5105454/malik-moore
+310,14,West,Khamari McGriff F,UNC Wilm,11.6,https://www.espn.com/mens-college-basketball/player/_/id/4897715/khamari-mcgriff
+311,7,South,Royce Parham F,Marquette,5.4,https://www.espn.com/mens-college-basketball/player/_/id/5101676/royce-parham
+312,11(p/i,MW,Tramon Mark G,Texas,9.9,https://www.espn.com/mens-college-basketball/player/_/id/4432243/tramon-mark
+313,16,West,Christian Ings G,Norfolk St.,11.9,https://www.espn.com/mens-college-basketball/player/_/id/4431996/christian-ings
+314,16(p/i,East,Dola Adebayo F,Mt St Marys,13.1,https://www.espn.com/mens-college-basketball/player/_/id/4897976/dola-adebayo
+315,4,MW,Myles Colvin G,Purdue,5.2,https://www.espn.com/mens-college-basketball/player/_/id/4894452/myles-colvin
+316,12,West,Kyan Evans G,Colorado St.,10.2,https://www.espn.com/mens-college-basketball/player/_/id/5093253/kyan-evans
+317,15,MW,Dillon Bailey G,Wofford,11.2,https://www.espn.com/mens-college-basketball/player/_/id/4741643/dillon-bailey
+318,10,East,Devin McGlockton F,Vanderbilt,10.5,https://www.espn.com/mens-college-basketball/player/_/id/4791227/devin-mcglockton
+319,10,East,Tyler Nickel G,Vanderbilt,10.5,https://www.espn.com/mens-college-basketball/player/_/id/4838721/tyler-nickel
+320,7,MW,Aday Mara C,UCLA,6.1,https://www.espn.com/mens-college-basketball/player/_/id/5174983/aday-mara
+321,8,East,Cameron Matthews F,Mississippi St.,7.3,https://www.espn.com/mens-college-basketball/player/_/id/4432394/cameron-matthews
+322,5,West,Moussa Cisse C,Memphis,5.6,https://www.espn.com/mens-college-basketball/player/_/id/4701208/moussa-cisse
+323,16,MW,Brian Taylor II G,SIUE,12,https://www.espn.com/mens-college-basketball/player/_/id/5106766/brian-taylor-ii
+324,7,West,Flory Bidunga F,Kansas,6.1,https://www.espn.com/mens-college-basketball/player/_/id/5044426/flory-bidunga
+325,13,West,Duke Brennan F,Grand Canyon,10.7,https://www.espn.com/mens-college-basketball/player/_/id/4870569/duke-brennan
+326,8,South,Noah Waterman F,Louisville,5.6,https://www.espn.com/mens-college-basketball/player/_/id/4593355/noah-waterman
+327,9,East,Jalen Celestine G,Baylor,7.5,https://www.espn.com/mens-college-basketball/player/_/id/4598611/jalen-celestine
+328,12,MW,Christian Shumate F,McNeese St.,10.5,https://www.espn.com/mens-college-basketball/player/_/id/4701228/christian-shumate
+329,9,West,Kobe Elvis G,Oklahoma,7.8,https://www.espn.com/mens-college-basketball/player/_/id/4683135/kobe-elvis
+330,15,East,Josh Omojafo G,Robert Morris,10.9,https://www.espn.com/mens-college-basketball/player/_/id/5241690/josh-omojafo
+331,10,East,AJ Hoggard G,Vanderbilt,10.1,https://www.espn.com/mens-college-basketball/player/_/id/4432206/aj-hoggard
+332,9,MW,Tyrin Lawrence G,Georgia,8.5,https://www.espn.com/mens-college-basketball/player/_/id/4702530/tyrin-lawrence
+333,11(p/i,South,Elliot Cadeau G,North Carolina,9.7,https://www.espn.com/mens-college-basketball/player/_/id/4869764/elliot-cadeau
+334,15,South,Connor Withers F,Bryant,11.4,https://www.espn.com/mens-college-basketball/player/_/id/4592914/connor-withers
+335,16(p/i,South,TJ Madlock G,Alabama St.,12.6,https://www.espn.com/mens-college-basketball/player/_/id/4898331/tj-madlock
+336,16(p/i,East,Dallas Hobbs G,Mt St Marys,12.4,https://www.espn.com/mens-college-basketball/player/_/id/5177125/dallas-hobbs
+337,3,South,Nate Heise G,Iowa State,4.6,https://www.espn.com/mens-college-basketball/player/_/id/4703912/nate-heise
+338,6,West,Jacob Crews G,Missouri,5.3,https://www.espn.com/mens-college-basketball/player/_/id/4432515/jacob-crews
+339,11(p/i,MW,Dailyn Swain G,Xavier,10.5,https://www.espn.com/mens-college-basketball/player/_/id/4848625/dailyn-swain
+340,6,South,Davon Barnes G,Ole Miss,5.3,https://www.espn.com/mens-college-basketball/player/_/id/4897774/davon-barnes
+341,5,South,L.J. Cason G,Michigan ,4.1,https://www.espn.com/mens-college-basketball/player/_/id/5214641/lj-cason
+342,1,East,Maliq Brown,Duke,2.7,https://www.espn.com/mens-college-basketball/player/_/id/4593089/keegan-records
+343,16,MW,Ring Malith F,SIUE,11.4,https://www.espn.com/mens-college-basketball/player/_/id/5242967/ring-malith
+344,7,West,AJ Storr G,Kansas,5.8,https://www.espn.com/mens-college-basketball/player/_/id/5105603/aj-storr
+345,14,MW,Myles Rigsby F,Troy,11.8,https://www.espn.com/mens-college-basketball/player/_/id/5176734/myles-rigsby
+346,5,MW,Jake Heidbreder G,Clemson,4.4,https://www.espn.com/mens-college-basketball/player/_/id/4903264/jake-heidbreder
+347,12,MW,DJ Richards Jr. G,McNeese St.,10,https://www.espn.com/mens-college-basketball/player/_/id/5106843/dj-richards-jr
+348,8,West,Jaylin Stewart F,UConn,5.3,https://www.espn.com/mens-college-basketball/player/_/id/4685647/jaylin-stewart
+349,5,West,PJ Carter G,Memphis,5.2,https://www.espn.com/mens-college-basketball/player/_/id/4702000/pj-carter
+350,12,West,Jaylen Crocker-Johnson F,Colorado St.,9.3,https://www.espn.com/mens-college-basketball/player/_/id/4894462/jaylen-crocker-johnson
+351,8,South,Aboubacar Traore F,Louisville,5.2,https://www.espn.com/mens-college-basketball/player/_/id/4897670/aboubacar-traore
+352,14,East,Joe Pridgen G,Montana,11.3,https://www.espn.com/mens-college-basketball/player/_/id/4432092/joe-pridgen
+353,12,East,Zach Cleveland F,Liberty,10.4,https://www.espn.com/mens-college-basketball/player/_/id/5107069/zach-cleveland
+354,4,South,Solomon Washington F,Texas A&M,4.9,https://www.espn.com/mens-college-basketball/player/_/id/5105562/solomon-washington
+355,13,East,Isaiah Gray G,Akron,9.3,https://www.espn.com/mens-college-basketball/player/_/id/4702973/isaiah-gray
+356,11(p/i,MW,Dayvion McKnight G,Xavier,9.9,https://www.espn.com/mens-college-basketball/player/_/id/4574710/dayvion-mcknight
+357,4,West,Tafara Gapare F,Maryland,4,https://www.espn.com/mens-college-basketball/player/_/id/5106034/tafara-gapare
+358,4,MW,Caleb Furst F,Purdue,4.6,https://www.espn.com/mens-college-basketball/player/_/id/4433598/caleb-furst
+359,3,East,Carter Gilmore F,Wisconsin,3.7,https://www.espn.com/mens-college-basketball/player/_/id/4702534/carter-gilmore
+360,3,East,Xavier Amos F,Wisconsin,3.7,https://www.espn.com/mens-college-basketball/player/_/id/5108022/xavier-amos
+361,10,South,CJ Noland G,New Mexico,8.5,https://www.espn.com/mens-college-basketball/player/_/id/4694228/cj-noland
+362,4,South,Hayden Hefner G,Texas A&M,4.8,https://www.espn.com/mens-college-basketball/player/_/id/4433279/hayden-hefner
+363,11(p/i,MW,Kadin Shedrick F,Texas,8.5,https://www.espn.com/mens-college-basketball/player/_/id/4431710/kadin-shedrick
+364,9,South,Isaac Traudt F,Creighton,5.2,https://www.espn.com/mens-college-basketball/player/_/id/4712866/isaac-traudt
+365,15,West,Lance Waddles G,Omaha,9.2,https://www.espn.com/mens-college-basketball/player/_/id/5107275/lance-waddles
+366,16,West,Jalen Myers F,Norfolk St.,10.2,https://www.espn.com/mens-college-basketball/player/_/id/5107607/jalen-myers
+367,8,MW,Dusty Stromer G,Gonzaga,4.9,https://www.espn.com/mens-college-basketball/player/_/id/4685662/dusty-stromer
+368,13,East,Shammah Scott G,Akron,9,https://www.espn.com/mens-college-basketball/player/_/id/5106652/shammah-scott
+369,5,East,Supreme Cook F,Oregon,5.1,https://www.espn.com/mens-college-basketball/player/_/id/4702946/supreme-cook
+370,8,East,Michael Nwoko C,Mississippi St.,6.3,https://www.espn.com/mens-college-basketball/player/_/id/4895795/michael-nwoko
+371,2,East,Aiden Sherrell F,Alabama,2.9,https://www.espn.com/mens-college-basketball/player/_/id/4873184/aiden-sherrell
+372,14,East,Kai Johnson G,Montana,10.7,https://www.espn.com/mens-college-basketball/player/_/id/5241287/kai-johnson
+373,7,West,David Coit G,Kansas,5.3,https://www.espn.com/mens-college-basketball/player/_/id/5108023/david-coit
+374,10,MW,Dexter Akanno G,Utah St.,8.7,https://www.espn.com/mens-college-basketball/player/_/id/4431877/dexter-akanno
+375,11(p/i,South,BJ Davis G,San Diego St.,9.1,https://www.espn.com/mens-college-basketball/player/_/id/5176241/bj-davis
+376,5,MW,Del Jones G,Clemson,4,https://www.espn.com/mens-college-basketball/player/_/id/4873143/del-jones
+377,11,West,Cam Manyawu F,Drake,7.1,https://www.espn.com/mens-college-basketball/player/_/id/5176283/cam-manyawu
+378,16(p/i,East,Terrell Ard Jr. F,Mt St Marys,10.9,https://www.espn.com/mens-college-basketball/player/_/id/4703134/terrell-ard-jr
+379,7,East,Harry Wessels C,St. Mary's,5.1,https://www.espn.com/mens-college-basketball/player/_/id/5105418/harry-wessels
+380,13,East,Josiah Harris F,Akron,8.7,https://www.espn.com/mens-college-basketball/player/_/id/5106292/josiah-harris
+381,10,West,Karter Knox F,Arkansas,7.9,https://www.espn.com/mens-college-basketball/player/_/id/4869777/karter-knox
+382,15,MW,Justin Bailey G,Wofford,9.3,https://www.espn.com/mens-college-basketball/player/_/id/5107490/justin-bailey
+383,12,MW,Joe Charles F,McNeese St.,9,https://www.espn.com/mens-college-basketball/player/_/id/4708075/joe-charles
+384,16(p/i,East,Elijah Stephens G,American ,10.6,https://www.espn.com/mens-college-basketball/player/_/id/4897139/elijah-stephens
+385,4,MW,Camden Heide F,Purdue,4.3,https://www.espn.com/mens-college-basketball/player/_/id/5105855/camden-heide
+386,13,MW,Bobby Pettiford G,High Point,8.5,https://www.espn.com/mens-college-basketball/player/_/id/4683841/bobby-pettiford
+387,1,West,Micah Handlogten C,Florida,2.6,https://www.espn.com/mens-college-basketball/player/_/id/5108992/micah-handlogten
+388,14,West,Harlan Obioha F,UNC Wilm,9.3,https://www.espn.com/mens-college-basketball/player/_/id/4920142/harlan-obioha
+389,7,South,Zaide Lowery G,Marquette,4.3,https://www.espn.com/mens-college-basketball/player/_/id/4895750/zaide-lowery
+390,9,West,Sam Godwin F,Oklahoma,6.5,https://www.espn.com/mens-college-basketball/player/_/id/4703886/sam-godwin
+391,16(p/i,East,Greg Jones F,American ,10.3,https://www.espn.com/mens-college-basketball/player/_/id/5176028/greg-jones
+392,3,South,Brandton Chatfield F,Iowa State,3.9,https://www.espn.com/mens-college-basketball/player/_/id/4592671/brandton-chatfield
+393,12,MW,Quadir Copeland G,McNeese St.,8.7,https://www.espn.com/mens-college-basketball/player/_/id/4683860/quadir-copeland
+394,4,South,CJ Wilcher G,Texas A&M,4.4,https://www.espn.com/mens-college-basketball/player/_/id/4432590/cj-wilcher
+395,10,East,Jaylen Carey F,Vanderbilt,8.4,https://www.espn.com/mens-college-basketball/player/_/id/4685687/jaylen-carey
+396,7,MW,Lazar Stefanovic G,UCLA,4.9,https://www.espn.com/mens-college-basketball/player/_/id/4708167/lazar-stefanovic
+397,14,West,Bo Montgomery G,UNC Wilm,9.1,https://www.espn.com/mens-college-basketball/player/_/id/4702509/bo-montgomery
+398,15,MW,Jackson Sivills G,Wofford,8.9,https://www.espn.com/mens-college-basketball/player/_/id/4590401/jackson-sivills
+399,12,East,Owen Aquino F,Liberty,9.2,https://www.espn.com/mens-college-basketball/player/_/id/5242131/owen-aquino
+400,12,East,Colin Porter G,Liberty,9.2,https://www.espn.com/mens-college-basketball/player/_/id/5107070/colin-porter`;
 
-// Power teams for seed estimation (1-5 seeds)
-const POWER_TEAMS = new Set([
-  'Duke', 'Kansas', 'North Carolina', 'UConn', 'Houston', 'Auburn', 'Alabama', 
-  'Purdue', 'Gonzaga', 'Arizona', 'Baylor', 'Iowa St.', 'Tennessee', 'Marquette', 
-  'Creighton', 'Kentucky', 'Illinois', 'Michigan St.', 'Wisconsin', 'Ohio St.', 
-  'UCLA', 'Arkansas', 'Indiana', 'Texas', 'Florida', 'Villanova', 'Virginia', 
-  'St. John\'s (NY)', 'Miami (FL)'
-]);
+export const INITIAL_PLAYER_POOL: Player[] = PLAYER_DATA_CSV.trim().split('\n').slice(1).map(row => {
+  const parts = row.split(',');
+  if (parts.length < 7) return null;
 
-// Strong programs for mid seeds (6-11 seeds)
-const STRONG_TEAMS = new Set([
-  'Northwestern', 'Mississippi St.', 'Texas Tech', 'BYU', 'Clemson', 'TCU', 
-  'Texas A&M', 'Oregon', 'Oklahoma', 'Rutgers', 'Maryland', 'Michigan', 'USC', 
-  'Seton Hall', 'Providence', 'Xavier', 'Cincinnati', 'Memphis', 'San Diego St.', 
-  'Dayton', 'Boise State', 'Utah St.', 'Saint Mary\'s (CA)', 'San Francisco', 
-  'VCU', 'Nevada', 'New Mexico', 'UNLV', 'Wake Forest', 'Pittsburgh', 'Kansas St.'
-]);
+  const rank = parseInt(parts[0]);
+  const seedStr = parts[1];
+  const seed = parseInt(seedStr.replace(/\D/g, '')) || 16;
+  const region = parts[2];
+  const rawName = parts[3].trim();
+  const team = parts[4].trim();
+  const ppg = parseFloat(parts[5]);
+  const url = parts[6].trim();
 
-const getSeed = (teamName: string): number => {
-  const clean = teamName.split('(')[0].trim();
-  if (POWER_TEAMS.has(clean) || clean.includes('Duke') || clean.includes('Kansas')) return Math.floor(Math.random() * 5) + 1;
-  if (STRONG_TEAMS.has(clean) || clean.includes('State')) return Math.floor(Math.random() * 6) + 6;
-  return Math.floor(Math.random() * 5) + 12;
-};
+  // Extract position from name
+  let name = rawName;
+  let position = Position.FORWARD; // Default
 
-const getRegion = () => ['East', 'West', 'Midwest', 'South'][Math.floor(Math.random() * 4)];
-
-const parsePosition = (pos: string): Position => {
-  if (!pos) return Position.GUARD;
-  if (pos.includes('G')) return Position.GUARD;
-  if (pos.includes('F')) return Position.FORWARD;
-  if (pos.includes('C')) return Position.CENTER;
-  return Position.GUARD;
-};
-
-// Top 250 Players included for functionality. Add more rows to this string to expand the pool.
-const PLAYER_DATA_CSV = `Rank,Player,Cl,Ht,Pos,G,FGM,3FG,FT,PTS,PPG
-1,"Dior Johnson, Tarleton St. (WAC)",Jr.,6-3,G,15,113,22,113,361,24.1
-2,"Nick Martinelli, Northwestern (Big Ten)",Sr.,6-7,F,17,139,24,101,403,23.7
-3,"Cameron Boozer, Duke (ACC)",Fr.,6-9,F,18,146,26,100,418,23.2
-4,"PJ Haggerty, Kansas St. (Big 12)",Jr.,6-4,G,18,144,25,97,410,22.8
-5,"AJ Dybantsa, BYU (Big 12)",Fr.,6-9,F,18,139,16,111,405,22.5
-6,"Josh Hubbard, Mississippi St. (SEC)",Jr.,6-0,G,18,128,52,93,401,22.3
-7,"Jordan Riley, East Carolina (American)",Sr.,6-4,G,17,140,16,82,378,22.2
-8,"Ebuka Okorie, Stanford (ACC)",Fr.,6-2,G,17,116,32,112,376,22.1
-9,"Cruz Davis, Hofstra (CAA)",Sr.,6-3,G,19,144,50,80,418,22
-9,"Labaron Philon, Alabama (SEC)",So.,6-4,G,17,134,35,71,374,22
-11,"Tai'Reon Joseph, Prairie View (SWAC)",Sr.,6-2,G,17,129,43,67,368,21.6
-12,"Terrence Brown, Utah (Big 12)",Jr.,6-3,G,18,130,21,108,389,21.6
-13,"Daeshun Ruffin, Jackson St. (SWAC)",Sr.,5-10,G,17,117,24,109,367,21.6
-13,"JT Toppin, Texas Tech (Big 12)",Jr.,6-9,F,17,160,10,37,367,21.6
-15,"Hamad Mousa, Cal Poly (Big West)",So.,6-8,G,18,111,55,111,388,21.6
-16,"Chandler Cuthrell, Elon (CAA)",Sr.,6-8,F,19,141,21,101,404,21.3
-17,"Cade Tyson, Minnesota (Big Ten)",Sr.,6-7,F,18,112,36,114,374,20.8
-18,"Darin Smith, Jr., Central Conn. St. (NEC)",So.,6-7,F,17,120,36,77,353,20.8
-19,"Isaac Bruns, South Dakota (Summit League)",Jr.,6-5,G,20,134,29,118,415,20.8
-20,"Michael Jacobs, Southern U. (SWAC)",Sr.,6-2,G,16,109,24,89,331,20.7
-21,"Nolan Minessale, St. Thomas (MN) (Summit League)",So.,6-5,G,20,143,23,104,413,20.7
-22,"Cameron Carr, Baylor (Big 12)",So.,6-5,G,17,116,41,76,349,20.5
-22,"Bruce Thornton, Ohio St. (Big Ten)",Sr.,6-2,G,17,122,35,70,349,20.5
-24,"Tavari Johnson, Akron (MAC)",Sr.,5-11,G,18,140,43,45,368,20.4
-25,"Daniel Freitag, Buffalo (MAC)",So.,6-2,G,18,100,45,122,367,20.4
-26,"Michael James, Mississippi Val. (SWAC)",Jr.,6-1,G,19,136,47,68,387,20.4
-27,"Dominique Daniels Jr., California Baptist (WAC)",Sr.,5-10,G,18,127,25,87,366,20.3
-28,"D.J. Smith, Campbell (CAA)",Sr.,6-0,G,19,108,59,111,386,20.3
-29,"Boopie Miller, SMU (ACC)",Sr.,6-0,G,17,100,32,113,345,20.3
-30,"Simeon Cottle, Kennesaw St. (CUSA)",Sr.,6-2,G,17,95,55,99,344,20.2
-31,"Keyshawn Hall, Auburn (SEC)",Sr.,6-7,G,17,94,30,125,343,20.2
-32,"Juke Harris, Wake Forest (ACC)",So.,6-7,F,18,107,43,105,362,20.1
-33,"Ethan Roberts, Penn (Ivy League)",Sr.,6-5,F,13,76,27,82,261,20.1
-34,"Nick Boyd, Wisconsin (Big Ten)",Sr.,6-3,G,18,119,26,94,358,19.9
-35,"Corey Hadnot II, Purdue Fort Wayne (Horizon)",Jr.,6-3,G,20,150,35,62,397,19.9
-36,"Christian Anderson, Texas Tech (Big 12)",So.,6-3,G,18,119,60,59,357,19.8
-36,"Delrecco Gillespie, Kent St. (MAC)",Sr.,6-8,F,18,133,11,80,357,19.8
-36,"Malik Reneau, Miami (FL) (ACC)",Jr.,6-9,F,18,133,15,76,357,19.8
-39,"Jadin Booth, Samford (SoCon)",Sr.,6-2,G,17,98,68,73,337,19.8
-40,"Darius Acuff Jr., Arkansas (SEC)",Fr.,6-3,G,18,125,40,66,356,19.8
-41,"Ryan Conwell, Louisville (ACC)",Sr.,6-3,G,17,101,64,70,336,19.8
-42,"Nasir Whitlock, Lehigh (Patriot)",Jr.,6-2,G,20,129,39,98,395,19.8
-43,"Caleb Wilson, North Carolina (ACC)",Fr.,6-10,F,18,127,4,97,355,19.7
-44,"Money Williams, Montana (Big Sky)",Jr.,6-4,G,19,121,19,113,374,19.7
-45,"Erik Pratt, Stony Brook (CAA)",Sr.,6-5,G,19,135,38,65,373,19.6
-46,"Lamar Wilkerson, Indiana (Big Ten)",Sr.,6-6,G,18,116,62,59,353,19.6
-47,"MJ Collins, Utah St. (Mountain West)",Sr.,6-4,G,17,113,46,61,333,19.6
-47,"Cooper Noard, Cornell (Ivy League)",Sr.,6-2,G,17,110,48,65,333,19.6
-49,"Dennis Parker, Jr., Radford (Big South)",Jr.,6-6,G,20,132,42,85,391,19.6
-50,"Kamrin Oriol, North Florida (ASUN)",Sr.,6-2,G,19,129,58,55,371,19.5
-51,"Jack Karasinski, Bellarmine (ASUN)",Jr.,6-7,F,16,102,31,77,312,19.5
-52,"Paulius Murauskas, Saint Mary's (CA) (WCC)",Jr.,6-8,F,20,123,18,121,385,19.3
-53,"Richie Saunders, BYU (Big 12)",Sr.,6-5,G,18,112,49,73,346,19.2
-54,"Gavin Sykes, Long Beach St. (Big West)",Fr.,6-4,G,19,129,44,58,360,18.9
-55,"Colby Garland, San Jose St. (Mountain West)",Jr.,6-0,G,15,101,16,66,284,18.9
-56,"Chad Baker-Mazara, Southern California (Big Ten)",Sr.,6-7,F,18,103,38,96,340,18.9
-56,"Rowan Brumbaugh, Tulane (American)",Jr.,6-4,G,18,94,38,114,340,18.9
-56,"TJ Johnson, VMI (SoCon)",Jr.,6-7,F,18,97,61,85,340,18.9
-59,"Terri Miller Jr., Portland St. (Big Sky)",Sr.,6-8,F,15,110,28,35,283,18.9
-60,"Kyler D'Augustino, IU Indy (Horizon)",Jr.,6-1,G,21,158,30,46,392,18.7
-61,"John Blackwell, Wisconsin (Big Ten)",Jr.,6-4,G,17,91,45,89,316,18.6
-62,"Ja'Kobi Gillespie, Tennessee (SEC)",Sr.,6-1,G,18,111,51,61,334,18.6
-63,"Larry Hughes II, CSUN (Big West)",Sr.,6-4,G,19,112,63,65,352,18.5
-64,"Carson Johnson, Denver (Summit League)",So.,6-0,G,20,122,52,74,370,18.5
-64,"Gage Lattimore, N.C. Central (MEAC)",So.,6-2,G,18,100,48,85,333,18.5
-64,"Tyler Bilodeau, UCLA (Big Ten)",Sr.,6-9,F,16,95,29,77,296,18.5
-67,"Jaylin Henderson, Portland St. (Big Sky)",Sr.,6-3,G,16,99,19,78,295,18.4
-68,"Kareem Thomas, Dartmouth (Ivy League)",So.,6-5,G,16,86,32,90,294,18.4
-69,"Austin Benigni, Navy (Patriot)",Sr.,5-10,G,19,102,30,115,349,18.4
-70,"Davion Bailey, UIW (Southland)",Sr.,6-4,G,18,106,58,60,330,18.3
-71,"Mostapha El Moutaouakkil, Jacksonville St. (CUSA)",Sr.,6-6,G,18,109,17,93,328,18.2
-71,"Don McHenry, Utah (Big 12)",Sr.,6-1,G,18,110,45,63,328,18.2
-71,"Bennett Stirtz, Iowa (Big Ten)",Sr.,6-4,G,18,107,42,72,328,18.2
-74,"Baraka Okojie, Mercer (SoCon)",Jr.,6-3,G,18,95,20,117,327,18.2
-75,"Milan Momcilovic, Iowa St. (Big 12)",Jr.,6-8,F,18,110,71,35,326,18.1
-76,"Chaze Harris, South Alabama (Sun Belt)",Sr.,6-6,G,19,132,1,79,344,18.1
-77,"Donovan Oday, Northern Ky. (Horizon)",Sr.,6-2,G,21,119,31,111,380,18.1
-78,"Graham Ike, Gonzaga (WCC)",Sr.,6-9,F,18,121,9,74,325,18.1
-79,"Keith Palek III, Missouri St. (CUSA)",Sr.,6-8,F,18,108,23,85,324,18
-79,"Tounde Yessoufou, Baylor (Big 12)",Fr.,6-5,G,17,115,26,50,306,18
-81,"Kenyon Giles, Wichita St. (American)",Sr.,5-10,G,19,120,65,36,341,17.9
-81,"Tylik Weeks, Southern Miss. (Sun Belt)",Jr.,6-7,F,19,118,2,103,341,17.9
-83,"Javontae Campbell, Bowling Green (MAC)",Sr.,6-2,G,18,106,9,102,323,17.9
-84,"Anthony Roy, Oklahoma St. (Big 12)",Sr.,6-5,G,15,82,51,54,269,17.9
-85,"Kameron Taylor, UNC Asheville (Big South)",So.,6-7,G,20,121,16,100,358,17.9
-86,"Kahmare Holmes, Wofford (SoCon)",So.,6-3,G,18,110,26,76,322,17.9
-86,"Isaiah Moses, Eastern Wash. (Big Sky)",Sr.,6-1,G,18,110,33,69,322,17.9
-86,"Jeremiah Wilkinson, Georgia (SEC)",So.,6-1,G,18,102,43,75,322,17.9
-89,"Robert Wright III, BYU (Big 12)",So.,6-1,G,18,117,33,54,321,17.8
-90,"Hannes Steinbach, Washington (Big Ten)",Fr.,6-11,F,15,98,7,64,267,17.8
-90,"Mikey Williams, Sacramento St. (Big Sky)",So.,6-3,G,15,85,17,80,267,17.8
-92,"Brett Decker Jr., Liberty (CUSA)",So.,6-3,G,18,113,63,31,320,17.8
-92,"Braden Huff, Gonzaga (WCC)",Jr.,6-10,F,18,145,7,23,320,17.8
-92,"Amir Lindsey, UAlbany (America East)",So.,5-11,G,18,113,35,59,320,17.8
-95,"Derrian Ford, Temple (American)",Sr.,6-3,G,17,87,27,101,302,17.8
-96,"Camren Hunter, Central Ark. (ASUN)",Jr.,6-2,G,19,127,35,48,337,17.7
-97,"Aden Holloway, Alabama (SEC)",Jr.,6-1,G,15,86,48,46,266,17.7
-98,"Asjon Anderson, Alabama St. (SWAC)",Sr.,6-2,G,18,91,41,95,318,17.7
-99,"Alex Wilkins, Furman (SoCon)",Fr.,6-5,G,19,123,31,57,334,17.6
-100,"Lewis Walker, N.C. A&T (CAA)",Fr.,6-6,F,16,83,14,101,281,17.6
-101,"Quinn Denker, Northern Colo. (Big Sky)",Sr.,6-3,G,18,113,25,65,316,17.6
-101,"Jake Heidbreder, Fresno St. (Mountain West)",Sr.,6-5,G,18,102,40,72,316,17.6
-103,"Brycen Blaine, Charleston So. (Big South)",Jr.,6-5,G,20,114,61,62,351,17.6
-104,"Tahj Staveskie, UIW (Southland)",Jr.,6-0,G,19,118,41,56,333,17.5
-105,"Jaquan Johnson, Bradley (MVC)",So.,5-9,G,20,107,31,105,350,17.5
-106,"Corey Stephenson, FIU (CUSA)",Sr.,6-6,F,17,97,38,65,297,17.5
-107,"Braden Sparks, Fairfield (MAAC)",Sr.,6-0,G,20,114,60,61,349,17.5
-108,"Thomas Haugh, Florida (SEC)",Jr.,6-9,F,18,104,33,73,314,17.4
-108,"DeJour Reaves, Fordham (Atlantic 10)",Sr.,6-0,G,18,126,21,41,314,17.4
-108,"Sonny Wilson, Toledo (MAC)",Jr.,6-1,G,18,116,22,60,314,17.4
-111,"Jackson Paveletzke, Ohio (MAC)",Sr.,6-2,G,18,108,22,75,313,17.4
-111,"Tyler Tanner, Vanderbilt (SEC)",So.,6-0,G,18,104,31,74,313,17.4
-113,"Dai Dai Ames, California (ACC)",Jr.,6-1,G,19,120,36,54,330,17.4
-114,"Skylar Wicks, Saint Francis (NEC)",Sr.,6-6,G,17,107,35,46,295,17.4
-115,"Logan Duncomb, Winthrop (Big South)",Sr.,6-10,C,20,121,0,105,347,17.4
-116,"Duke Miles, Vanderbilt (SEC)",Sr.,6-2,G,16,81,27,88,277,17.3
-117,"Justin Wright, UNC Asheville (Big South)",Sr.,6-2,G,20,118,33,77,346,17.3
-118,"Joshua Jefferson, Iowa St. (Big 12)",Sr.,6-9,F,18,104,18,85,311,17.3
-118,"Mark Mitchell, Missouri (SEC)",Sr.,6-9,F,18,107,6,91,311,17.3
-120,"Javon Jackson, Murray St. (MVC)",Sr.,6-3,G,19,104,36,84,328,17.3
-120,"Jalen Quinn, Drake (MVC)",Sr.,6-3,G,19,109,22,88,328,17.3
-122,"Frank Mitchell, St. Bonaventure (Atlantic 10)",Sr.,6-8,F,18,134,0,42,310,17.2
-122,"Henri Veesaar, North Carolina (ACC)",Jr.,7-0,C,18,117,24,52,310,17.2
-124,"Jason Edwards, Providence (Big East)",Sr.,6-1,G,16,90,36,59,275,17.2
-125,"Ryan Sabol, Buffalo (MAC)",Jr.,6-2,G,18,99,58,53,309,17.2
-126,"Dylan Faulkner, Samford (SoCon)",Jr.,6-9,F,17,107,0,77,291,17.1
-127,"Teagan Moore, Western Ky. (CUSA)",So.,6-5,G,18,97,14,100,308,17.1
-127,"Jaron Pierre Jr., SMU (ACC)",Sr.,6-6,G,18,114,34,46,308,17.1
-129,"Jakobi Heady, Bethune-Cookman (SWAC)",Sr.,6-6,G,17,89,23,89,290,17.1
-130,"Travis Harper II, Tennessee St. (OVC)",Sr.,6-6,G,18,101,47,58,307,17.1
-130,"Honor Huff, West Virginia (Big 12)",Sr.,5-10,G,18,83,68,73,307,17.1
-132,"Elias Ralph, Pacific (WCC)",Sr.,6-7,F,21,122,33,80,357,17
-132,"Leonardo Bettiol, Massachusetts (MAC)",Sr.,6-9,F,19,115,1,92,323,17
-132,"Nick Townsend, Yale (Ivy League)",Sr.,6-7,F,17,97,30,65,289,17
-135,"Quion Williams, Ark.-Pine Bluff (SWAC)",Jr.,6-5,G,19,117,18,70,322,16.9
-136,"Gus Yalden, Vermont (America East)",So.,6-9,F,16,104,22,41,271,16.9
-137,"Micah Thomas, Northwestern St. (Southland)",Sr.,6-0,G,19,101,31,88,321,16.9
-137,"Keon Thompson, SFA (Southland)",Sr.,6-1,G,19,118,15,70,321,16.9
-139,"Jaden Henley, Grand Canyon (Mountain West)",Sr.,6-7,G,17,94,15,84,287,16.9
-140,"Christian Hammond, Santa Clara (WCC)",So.,6-4,G,20,123,30,61,337,16.9
-141,"A'lahn Sumler, Charleston So. (Big South)",Jr.,6-4,G,18,113,30,47,303,16.8
-142,"Dra Gibbs-Lawhorn, UNLV (Mountain West)",Jr.,6-1,G,17,99,35,53,286,16.8
-143,"Javon Bennett, Dayton (Atlantic 10)",Sr.,5-10,G,18,94,42,72,302,16.8
-143,"Aaron Nkrumah, Tennessee St. (OVC)",Sr.,6-6,F,18,105,25,67,302,16.8
-145,"Jake Fiegen, Cornell (Ivy League)",Jr.,6-4,G,13,78,32,30,218,16.8
-146,"Johnathan Lawson, Little Rock (OVC)",Sr.,6-7,G,19,100,53,65,318,16.7
-146,"Krystian Lewis, ULM (Sun Belt)",So.,6-3,G,19,90,37,101,318,16.7
-148,"Mason Falslev, Utah St. (Mountain West)",Jr.,6-4,G,17,101,23,59,284,16.7
-149,"Prophet Johnson, Sacramento St. (Big Sky)",Sr.,6-3,G,16,88,25,66,267,16.7
-150,"Andrew Henderson, UC Riverside (Big West)",Sr.,6-5,G,19,110,50,47,317,16.7
-151,"Tre Carroll, Xavier (Big East)",Sr.,6-7,F,18,119,24,38,300,16.7
-151,"David Green, Tulsa (American)",Sr.,6-7,F,18,107,33,53,300,16.7
-151,"Pryce Sandfort, Nebraska (Big Ten)",So.,6-7,F,18,106,60,28,300,16.7
-154,"Cris Carroll, Youngstown St. (Horizon)",Sr.,6-6,F,20,112,59,50,333,16.7
-154,"Bryce Harris, Howard (MEAC)",Sr.,6-4,G,20,103,24,103,333,16.7
-154,"Kevair Kennedy, Merrimack (MAAC)",Fr.,6-2,G,20,104,7,118,333,16.7
-157,"Justin McBride, James Madison (Sun Belt)",So.,6-7,F,19,109,26,72,316,16.6
-158,"Nils Machowski, Wofford (SoCon)",Jr.,6-3,G,19,98,52,67,315,16.6
-159,"Finley Bizjack, Butler (Big East)",Jr.,6-4,G,18,97,43,61,298,16.6
-160,"Larry Johnson, McNeese (Southland)",Fr.,6-4,G,19,112,9,81,314,16.5
-161,"Ismail Habib, Southern Ind. (OVC)",Sr.,6-0,G,18,100,45,52,297,16.5
-162,"Anthony McComb III, Norfolk St. (MEAC)",Sr.,6-3,G,21,103,37,103,346,16.5
-163,"Brody Robinson, Oakland (Horizon)",Sr.,5-11,G,20,81,40,127,329,16.5
-163,"Toyaz Solomon, UNC Asheville (Big South)",Sr.,6-9,F,20,121,19,68,329,16.5
-165,"Kenny Noland, Columbia (Ivy League)",Sr.,6-4,G,18,101,44,50,296,16.4
-165,"Je'Shawn Stevenson, North Texas (American)",So.,6-2,G,18,89,41,77,296,16.4
-167,"Michael McNair, Boston U. (Patriot)",Jr.,6-5,G,19,105,62,40,312,16.4
-167,"Kory Mincy, George Mason (Atlantic 10)",Jr.,6-2,G,19,99,43,71,312,16.4
-169,"Ethan Potter, Utah Tech (WAC)",Sr.,6-8,F,20,131,1,65,328,16.4
-170,"Rafael Castro, George Washington (Atlantic 10)",Sr.,6-11,C,19,114,0,83,311,16.4
-171,"Robert Hinton, Harvard (Ivy League)",So.,6-5,G,18,115,13,51,294,16.3
-171,"Maurice Odum, Arizona St. (Big 12)",Sr.,6-2,G,18,90,45,69,294,16.3
-171,"Nate Bittle, Oregon (Big Ten)",Sr.,7-0,C,15,82,24,57,245,16.3
-174,"Jadis Jones, Lindenwood (OVC)",So.,6-5,G,16,100,0,61,261,16.3
-175,"Gavin Doty, Siena (MAAC)",So.,6-5,G,20,117,26,66,326,16.3
-176,"Michael Ajayi, Butler (Big East)",Sr.,6-7,F,18,102,12,77,293,16.3
-176,"Tre Donaldson, Miami (FL) (ACC)",Sr.,6-3,G,18,102,27,62,293,16.3
-178,"Tyler Tejada, Towson (CAA)",Jr.,6-8,G,19,110,24,65,309,16.3
-179,"Zuby Ejiofor, St. John's (NY) (Big East)",Sr.,6-9,F,18,91,9,101,292,16.2
-180,"Nick Janowski, St. Thomas (MN) (Summit League)",Fr.,6-4,G,20,114,38,58,324,16.2
-180,"Tavarus Webb, Ga. Southern (Sun Belt)",Sr.,6-4,G,20,106,19,93,324,16.2
-182,"Jlynn Counter, Col. of Charleston (CAA)",Sr.,6-3,G,18,93,19,86,291,16.2
-182,"Tarence Guinyard, Duquesne (Atlantic 10)",Sr.,6-2,G,18,94,39,64,291,16.2
-184,"Marcus Banks, Massachusetts (MAC)",Sr.,6-3,G,19,103,60,41,307,16.2
-185,"Ace Glass lll, Washington St. (WCC)",Fr.,6-3,G,20,108,42,65,323,16.2
-186,"Ezra Ausar, Southern California (Big Ten)",Sr.,6-9,F,18,95,0,100,290,16.1
-186,"Jalen Cox, Colgate (Patriot)",Jr.,6-3,G,18,114,13,49,290,16.1
-186,"Kowacie Reeves Jr., Georgia Tech (ACC)",Sr.,6-6,F,18,99,39,53,290,16.1
-186,"Keaton Wagler, Illinois (Big Ten)",Fr.,6-6,G,18,85,40,80,290,16.1
-190,"Jackson Holcombe, Utah Valley (WAC)",So.,6-7,G,19,115,3,73,306,16.1
-190,"Justin Neely, UNC Greensboro (SoCon)",Sr.,6-6,F,19,96,9,105,306,16.1
-192,"Corey Camper Jr., Nevada (Mountain West)",Sr.,6-5,G,14,75,29,46,225,16.1
-193,"Thijs De Ridder, Virginia (ACC)",Fr.,6-9,F,18,105,21,58,289,16.1
-194,"Brock Wisne, Northern Colo. (Big Sky)",Sr.,6-9,F,19,126,21,32,305,16.1
-195,"Del Jones, Radford (Big South)",So.,6-3,G,20,111,28,71,321,16.1
-196,"Xzayvier Brown, Oklahoma (SEC)",Jr.,6-2,G,18,99,29,61,288,16
-196,"Adam Olsen, South Alabama (Sun Belt)",Jr.,6-8,F,18,87,54,60,288,16
-196,"Jemel Jones, New Mexico St. (CUSA)",Sr.,6-4,G,17,92,24,64,272,16
-196,"Jamie Phillips Jr., Stetson (ASUN)",So.,6-5,G,17,94,26,58,272,16
-200,"Joshua Beadle, Coastal Carolina (Sun Belt)",Sr.,6-3,G,20,119,18,63,319,16
-201,"Victor Valdes, Troy (Sun Belt)",Jr.,6-7,F,18,91,19,86,287,15.9
-202,"Jaylin Sellers, Providence (Big East)",Sr.,6-5,G,19,98,37,69,302,15.9
-202,"Caleb Williams, Lafayette (Patriot)",So.,6-0,G,19,93,53,63,302,15.9
-204,"Jamal Fuller, LIU (NEC)",Sr.,6-5,F,18,96,33,61,286,15.9
-204,"Emanuel Sharp, Houston (Big 12)",Sr.,6-3,G,18,92,49,53,286,15.9
-206,"Ernest Shelton, Merrimack (MAAC)",Jr.,6-5,G,20,86,60,85,317,15.9
-207,"Malachi Davis, LIU (NEC)",Sr.,6-4,G,19,113,26,49,301,15.8
-207,"Thomas Dowd, Troy (Sun Belt)",Jr.,6-8,F,19,109,45,38,301,15.8
-207,"Bradyn Hubbard, Abilene Christian (WAC)",Sr.,6-7,F,19,98,22,83,301,15.8
-210,"Isaiah Johnson, Colorado (Big 12)",Fr.,6-1,G,18,80,27,98,285,15.8
-211,"Jeremiah Burke, Denver (Summit League)",Sr.,6-7,F,20,117,41,41,316,15.8
-211,"Jonah Pierce, Presbyterian (Big South)",Sr.,6-10,F,20,130,0,56,316,15.8
-213,"Jurian Dixon, UC Irvine (Big West)",So.,6-5,G,19,105,42,48,300,15.8
-213,"Dontae Horne, Prairie View (SWAC)",Sr.,6-4,G,19,99,23,79,300,15.8
-215,"Amani Hansberry, Virginia Tech (ACC)",Jr.,6-8,F,18,103,17,61,284,15.8
-215,"Jamir Simpson, UTSA (American)",Sr.,6-5,G,18,95,38,56,284,15.8
-217,"Dan Gherezgher, Northern Ky. (Horizon)",Sr.,6-4,G,21,114,55,48,331,15.8
-218,"Leo Beath, UC San Diego (Big West)",Jr.,6-8,F,19,106,33,54,299,15.7
-218,"Ty Harper, Oral Roberts (Summit League)",Sr.,6-3,G,19,93,32,81,299,15.7
-218,"MJ Russell, ULM (Sun Belt)",Jr.,6-3,G,19,108,37,46,299,15.7
-221,"Kintavious Dozier, Alabama A&M (SWAC)",Sr.,6-1,G,18,90,21,82,283,15.7
-221,"Anias Futrell, Lindenwood (OVC)",Sr.,6-5,G,18,96,41,50,283,15.7
-221,"Dailyn Swain, Texas (SEC)",So.,6-8,F,18,103,11,66,283,15.7
-224,"J.R. Konieczny, FGCU (ASUN)",Sr.,6-7,F,18,100,27,55,282,15.7
-224,"Izaiyah Nelson, South Fla. (American)",Jr.,6-10,F,18,102,3,75,282,15.7
-224,"Jaquan Scott, Ark.-Pine Bluff (SWAC)",Sr.,6-8,F,18,99,11,73,282,15.7
-227,"Chase Ross, Marquette (Big East)",Sr.,6-5,G,20,99,23,92,313,15.7
-228,"Leroy Blyden Jr., Toledo (MAC)",Fr.,6-1,G,18,90,41,60,281,15.6
-228,"Kingston Flemings, Houston (Big 12)",Fr.,6-4,G,18,107,21,46,281,15.6
-228,"Otega Oweh, Kentucky (SEC)",Sr.,6-4,G,18,94,22,71,281,15.6
-228,"Brian Waddell, Bellarmine (ASUN)",Sr.,6-7,F,18,104,14,59,281,15.6
-232,"Dontrez Williams, Lindenwood (OVC)",So.,6-5,G,15,87,17,43,234,15.6
-233,"Coleton Benson, New Orleans (Southland)",Sr.,6-2,G,19,87,54,67,295,15.5
-233,"Lateef Patrick Jr, SFA (Southland)",Jr.,6-2,G,19,104,41,46,295,15.5
-233,"Jason Rivera-Torres, Monmouth (CAA)",Jr.,6-7,G,19,99,27,70,295,15.5
-236,"Nijel Pack, Oklahoma (SEC)",Sr.,5-10,G,18,102,57,18,279,15.5
-236,"Jayden Epps, Mississippi St. (SEC)",Sr.,6-2,G,16,86,32,44,248,15.5
-238,"Brant Byers, Miami (OH) (MAC)",So.,6-8,F,19,92,47,63,294,15.5
-239,"Nate Ament, Tennessee (SEC)",Fr.,6-10,F,18,82,20,94,278,15.4
-240,"Jaden Winston, Manhattan (MAAC)",Jr.,6-0,G,21,112,28,72,324,15.4
-241,"Nolan Hodge, UNCW (CAA)",Sr.,6-7,G,19,88,48,69,293,15.4
-242,"Collin Parker, Austin Peay (ASUN)",Sr.,6-8,F,17,97,32,36,262,15.4
-243,"David Coit, Maryland (Big Ten)",Sr.,5-11,G,18,86,52,53,277,15.4
-243,"Amani Lyles, Akron (MAC)",Sr.,6-7,F,18,103,24,47,277,15.4
-243,"Devin Vanterpool, Fla. Atlantic (American)",So.,6-4,G,18,93,36,55,277,15.4
-246,"Ketron Shaw, Old Dominion (Sun Belt)",Sr.,6-4,G,16,89,2,66,246,15.4
-247,"Ronnie Harrison, East Texas A&M (Southland)",Jr.,6-6,F,19,110,27,45,292,15.4
-247,"Stefan Vaaks, Providence (Big East)",Fr.,6-7,G,19,94,54,50,292,15.4
-249,"Meleek Thomas, Arkansas (SEC)",Fr.,6-5,G,18,93,46,44,276,15.3
-249,"Jimmie Williams, Duquesne (Atlantic 10)",Jr.,6-5,G,18,100,34,42,276,15.3`;
-
-export const INITIAL_PLAYER_POOL: Player[] = (() => {
-  const lines = PLAYER_DATA_CSV.trim().split('\n');
-  const players: Player[] = [];
-  
-  // Skip header line
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
-
-    // Regex to split by comma, but ignore commas inside quotes
-    const parts = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-    
-    // Rank,Player,Cl,Ht,Pos,G,FGM,3FG,FT,PTS,PPG
-    if (parts.length < 11) continue;
-
-    const rank = parseInt(parts[0]);
-    // Remove quotes from name field: "Dior Johnson, Tarleton St. (WAC)"
-    const nameField = parts[1].replace(/^"|"$/g, '');
-    
-    // Split name and team by the last comma in the name field
-    const lastCommaIndex = nameField.lastIndexOf(',');
-    let name = nameField;
-    let team = 'Unknown';
-    
-    if (lastCommaIndex !== -1) {
-      name = nameField.substring(0, lastCommaIndex).trim();
-      team = nameField.substring(lastCommaIndex + 1).trim();
-    }
-
-    const cl = parts[2];
-    const ht = parts[3];
-    const posStr = parts[4];
-    const ppg = parseFloat(parts[10]);
-
-    players.push({
-      id: `p${rank}-${Math.random().toString(36).substring(2, 7)}`,
-      name: name,
-      team: team,
-      seed: getSeed(team),
-      region: getRegion(),
-      position: parsePosition(posStr),
-      pointsPerGame: ppg || 0,
-      totalPoints: 0,
-      roundPoints: [0, 0, 0, 0, 0, 0],
-      isDrafted: false,
-      isEliminated: false,
-      rank: rank,
-      height: ht,
-      // Generate some mock history based on stats
-      recentGames: generateRecentGames(ppg || 10),
-      ncaaUrl: getNcaaBioUrl(name)
-    });
+  if (rawName.endsWith(' G')) {
+    position = Position.GUARD;
+    name = rawName.slice(0, -2);
+  } else if (rawName.endsWith(' F')) {
+    position = Position.FORWARD;
+    name = rawName.slice(0, -2);
+  } else if (rawName.endsWith(' C')) {
+    position = Position.CENTER;
+    name = rawName.slice(0, -2);
   }
   
-  return players;
-})();
+  // Clean special characters from name like non-breaking spaces if any
+  name = name.replace(/\u00A0/g, ' ').trim();
+
+  // Generate ID based on rank to ensure uniqueness
+  const id = `p${rank}`;
+
+  // Extract ESPN ID from URL for headshot
+  // Matches .../id/5041939/...
+  const espnIdMatch = url.match(/\/id\/(\d+)\//);
+  const espnId = espnIdMatch ? espnIdMatch[1] : null;
+  
+  // Construct photo URL using the college basketball path which is standard for NCAA players
+  const photoUrl = espnId 
+    ? `https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/${espnId}.png&w=350&h=254` 
+    : undefined;
+
+  return {
+    id,
+    name,
+    team,
+    seed,
+    region,
+    position,
+    pointsPerGame: ppg,
+    totalPoints: 0,
+    roundPoints: [0, 0, 0, 0, 0, 0],
+    isDrafted: false,
+    rank,
+    isFavorite: false,
+    height: "6'7\"", // Placeholder
+    weight: "220 lbs", // Placeholder
+    highSchool: "N/A", // Placeholder
+    recentGames: generateRecentGames(ppg),
+    photoUrl: photoUrl, 
+    profileUrl: url // Use the exact URL from CSV column G
+  };
+}).filter(p => p !== null) as Player[];

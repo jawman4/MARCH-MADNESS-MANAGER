@@ -35,7 +35,7 @@ export interface Player {
   recentGames?: BoxScore[];
   // Real world links
   photoUrl?: string;
-  ncaaUrl?: string;
+  profileUrl?: string; // Renamed from ncaaUrl
 }
 
 export interface FantasyTeam {
